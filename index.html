@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pebble Beach Sibaya — Resort-Style Living</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      color: #2a2a2a;
+      background: #fff;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── Design Tokens ───────────────────────────────────── */
+    :root {
+      --brand:      #4a5f6d;
+      --brand-dark: #1c2f3d;
+      --gold:       #c4a46b;
+      --gold-light: #e8d5b0;
+      --sand:       #f7f4ef;
+      --white:      #ffffff;
+      --text:       #2a2a2a;
+      --text-light: #666;
+      --radius:     2px;
+      --transition: 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── Animations ──────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(1.04); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes slideRight {
+      from { width: 0; }
+      to   { width: 60px; }
+    }
+    @keyframes kenBurns {
+      0%   { transform: scale(1.0) translate(0, 0); }
+      50%  { transform: scale(1.06) translate(-1%, -0.5%); }
+      100% { transform: scale(1.0) translate(0, 0); }
+    }
+    @keyframes navReveal {
+      from { transform: translateY(-100%); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    @keyframes barFill {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+
+    /* Scroll-triggered reveal classes */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-36px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(36px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal-scale.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    /* stagger helpers */
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+    .delay-4 { transition-delay: 0.4s; }
+    .delay-5 { transition-delay: 0.5s; }
+    .delay-6 { transition-delay: 0.6s; }
+
+    /* ── Header / Nav ────────────────────────────────────── */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background var(--transition), padding var(--transition), box-shadow var(--transition);
+      animation: navReveal 0.8s ease both;
+    }
+    .site-header.scrolled {
+      background: rgba(28, 47, 61, 0.97);
+      padding: 12px 40px;
+      box-shadow: 0 2px 30px rgba(0,0,0,0.2);
+    }
+    .header-logo img {
+      height: 52px;
+      width: auto;
+      transition: height var(--transition);
+    }
+    .site-header.scrolled .header-logo img { height: 40px; }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .site-nav a {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.88);
+      position: relative;
+      padding-bottom: 3px;
+      transition: color 0.3s;
+    }
+    .site-nav a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.35s ease;
+    }
+    .site-nav a:hover { color: var(--gold); }
+    .site-nav a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: var(--gold);
+      color: var(--white) !important;
+      padding: 9px 22px;
+      letter-spacing: 0.12em;
+      font-size: 0.68rem !important;
+      transition: background 0.3s, color 0.3s !important;
+    }
+    .nav-cta::after { display: none !important; }
+    .nav-cta:hover { background: var(--brand) !important; color: var(--white) !important; }
+
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 24px; height: 1.5px;
+      background: white;
+      transition: var(--transition);
+    }
+
+    /* ── Hero ────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 620px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-slides {
+      position: absolute;
+      inset: 0;
+    }
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      animation: kenBurns 18s ease-in-out infinite;
+    }
+    .hero-slide.active { opacity: 1; }
+    .hero-slide:nth-child(1) { animation-delay: 0s; }
+    .hero-slide:nth-child(2) { animation-delay: -6s; }
+    .hero-slide:nth-child(3) { animation-delay: -12s; }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(18, 35, 46, 0.35) 0%,
+        rgba(18, 35, 46, 0.55) 60%,
+        rgba(18, 35, 46, 0.8) 100%
+      );
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: var(--white);
+      padding: 0 24px;
+      max-width: 860px;
+    }
+    .hero-eyebrow {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 22px;
+      animation: fadeUp 0.9s 0.3s ease both;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin-bottom: 24px;
+      animation: fadeUp 0.9s 0.5s ease both;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+    .hero-sub {
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 40px;
+      animation: fadeUp 0.9s 0.7s ease both;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp 0.9s 0.9s ease both;
+    }
+
+    /* ── Buttons ─────────────────────────────────────────── */
+    .btn {
+      display: inline-block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 14px 34px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s, transform 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--gold);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: #b8934d; }
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.12);
+      border-color: var(--white);
+    }
+    .btn-dark {
+      background: var(--brand-dark);
+      color: var(--white);
+    }
+    .btn-dark:hover { background: #253d50; }
+
+    /* ── Hero scroll indicator ───────────────────────────── */
+    .hero-scroll {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.6);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      animation: fadeIn 1.2s 1.4s ease both;
+    }
+    .hero-scroll-line {
+      width: 1px;
+      height: 44px;
+      background: rgba(255,255,255,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-scroll-line::after {
+      content: '';
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--gold);
+      animation: scrollLine 2s 1.6s ease-in-out infinite;
+    }
+    @keyframes scrollLine {
+      0%   { top: -100%; }
+      100% { top: 100%; }
+    }
+
+    /* Hero slide dots */
+    .hero-dots {
+      position: absolute;
+      right: 40px;
+      bottom: 40px;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hero-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .hero-dot.active {
+      background: var(--gold);
+      transform: scale(1.4);
+    }
+
+    /* ── Stats Bar ───────────────────────────────────────── */
+    .stats-bar {
+      background: var(--brand-dark);
+      color: var(--white);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stat-item {
+      padding: 36px 24px;
+      text-align: center;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      transition: background 0.3s;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-item:hover { background: rgba(255,255,255,0.04); }
+    .stat-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+      display: block;
+    }
+    .stat-suffix {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      vertical-align: super;
+    }
+    .stat-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      margin-top: 8px;
+      display: block;
+    }
+
+    /* ── Section Basics ──────────────────────────────────── */
+    section { position: relative; }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+    .section-tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--brand-dark);
+    }
+    .section-title em { font-style: italic; color: var(--brand); }
+    .section-divider {
+      display: block;
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      margin: 20px 0;
+    }
+    .section-divider.visible {
+      animation: slideRight 0.7s 0.2s ease forwards;
+    }
+    .section-body {
+      font-size: 0.9rem;
+      line-height: 1.85;
+      color: var(--text-light);
+      max-width: 540px;
+    }
+
+    /* ── About Section ───────────────────────────────────── */
+    .about-section {
+      padding: 110px 0;
+      background: var(--white);
+    }
+    .about-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .about-image-wrap {
+      position: relative;
+    }
+    .about-image-main {
+      width: 100%;
+      aspect-ratio: 4/5;
+      object-fit: cover;
+    }
+    .about-image-accent {
+      position: absolute;
+      bottom: -32px;
+      right: -32px;
+      width: 52%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border: 8px solid var(--white);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.12);
+    }
+    .about-badge {
+      position: absolute;
+      top: 28px;
+      left: -28px;
+      width: 100px;
+      height: 100px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--white);
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .about-badge-number {
+      font-size: 2rem;
+      font-weight: 300;
+      line-height: 1;
+    }
+    .about-badge-text {
+      font-size: 0.52rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .about-features {
+      margin-top: 36px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .about-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .about-feature-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--gold-light);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .about-feature-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .about-feature:hover .about-feature-icon img {
+      transform: scale(1.1);
+    }
+    .about-feature-text {
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--text-light);
+    }
+    .about-feature-title {
+      font-weight: 600;
+      color: var(--brand-dark);
+      font-size: 0.8rem;
+    }
+
+    /* ── Facilities Section ──────────────────────────────── */
+    .facilities-section {
+      padding: 110px 0;
+      background: var(--sand);
+    }
+    .facilities-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+    .facilities-header .section-divider {
+      margin: 20px auto;
+    }
+    .facilities-header .section-body {
+      margin: 0 auto;
+      text-align: center;
+    }
+    .facilities-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .facility-card {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      cursor: pointer;
+    }
+    .facility-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s ease;
+    }
+    .facility-card:hover img { transform: scale(1.06); }
+    .facility-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(18,35,46,0.85) 0%, transparent 55%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px;
+      transition: background 0.4s;
+    }
+    .facility-card:hover .facility-overlay {
+      background: linear-gradient(to top, rgba(18,35,46,0.92) 0%, rgba(18,35,46,0.3) 55%);
+    }
+    .facility-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--white);
+      line-height: 1.2;
+    }
+    .facility-desc {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.65);
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s ease, margin-top 0.3s;
+    }
+    .facility-card:hover .facility-desc { max-height: 60px; margin-top: 8px; }
+    .facility-card.large {
+      grid-column: span 2;
+    }
+
+    /* ── Lifestyle Section ───────────────────────────────── */
+    .lifestyle-section {
+      padding: 110px 0;
+      background: var(--brand-dark);
+      color: var(--white);
+      overflow: hidden;
+    }
+    .lifestyle-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .lifestyle-content .section-title { color: var(--white); }
+    .lifestyle-content .section-title em { color: var(--gold-light); }
+    .lifestyle-content .section-body { color: rgba(255,255,255,0.65); max-width: 460px; }
+    .lifestyle-points {
+      margin-top: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .lifestyle-point {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .lifestyle-point-line {
+      margin-top: 8px;
+      flex-shrink: 0;
+      width: 28px;
+      height: 1px;
+      background: var(--gold);
+    }
+    .lifestyle-point-text {
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.72);
+    }
+    .lifestyle-image-stack {
+      position: relative;
+      height: 520px;
+    }
+    .lifestyle-img-1 {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 72%;
+      height: 70%;
+      object-fit: cover;
+    }
+    .lifestyle-img-2 {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 55%;
+      height: 52%;
+      object-fit: cover;
+      border: 6px solid var(--brand-dark);
+    }
+    .lifestyle-img-accent {
+      position: absolute;
+      bottom: 28px;
+      right: -12px;
+      background: var(--gold);
+      color: var(--white);
+      padding: 20px 24px;
+      text-align: center;
+    }
+    .lifestyle-img-accent-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 300;
+      line-height: 1;
+      display: block;
+    }
+    .lifestyle-img-accent-label {
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* ── Sibaya Section ──────────────────────────────────── */
+    .sibaya-section {
+      padding: 110px 0;
+      background: var(--white);
+    }
+    .sibaya-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .sibaya-content .section-body { max-width: none; }
+    .sibaya-stats {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .sibaya-stat {
+      padding: 24px;
+      background: var(--sand);
+      border-left: 3px solid var(--gold);
+    }
+    .sibaya-stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem;
+      font-weight: 300;
+      color: var(--brand-dark);
+      line-height: 1;
+    }
+    .sibaya-stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-top: 6px;
+    }
+    .sibaya-map-wrap {
+      position: relative;
+      overflow: hidden;
+    }
+    .sibaya-map-wrap img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+    }
+    .sibaya-tag {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      background: var(--brand-dark);
+      color: var(--white);
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+    }
+
+    /* ── Insights Section ────────────────────────────────── */
+    .insights-section {
+      padding: 110px 0;
+      background: var(--sand);
+    }
+    .insights-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 56px;
+    }
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    .insight-card {
+      background: var(--white);
+      overflow: hidden;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+    .insight-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.1);
+    }
+    .insight-card-img {
+      width: 100%;
+      aspect-ratio: 3/2;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .insight-card:hover .insight-card-img { transform: scale(1.04); }
+    .insight-card-body {
+      padding: 28px 24px;
+    }
+    .insight-card-tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 10px;
+    }
+    .insight-card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--brand-dark);
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+    .insight-card-excerpt {
+      font-size: 0.78rem;
+      line-height: 1.7;
+      color: var(--text-light);
+      margin-bottom: 20px;
+    }
+    .insight-read-more {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: gap 0.3s, color 0.3s;
+    }
+    .insight-read-more:hover { color: var(--gold); gap: 14px; }
+    .insight-read-more::after {
+      content: '→';
+      font-size: 0.85rem;
+    }
+
+    /* ── CTA Section ─────────────────────────────────────── */
+    .cta-section {
+      position: relative;
+      padding: 130px 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cta-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    .cta-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(18,35,46,0.78);
+    }
+    .cta-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: var(--white);
+      max-width: 700px;
+      padding: 0 24px;
+    }
+    .cta-content .section-tag { justify-content: center; display: flex; }
+    .cta-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 300;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      color: var(--white);
+    }
+    .cta-title em { font-style: italic; color: var(--gold-light); }
+    .cta-body {
+      font-size: 0.88rem;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.72);
+      margin-bottom: 40px;
+    }
+    .cta-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .cta-price {
+      display: inline-block;
+      margin-bottom: 28px;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+    }
+    .cta-price span {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 300;
+      color: var(--gold-light);
+      letter-spacing: 0;
+    }
+
+    /* ── Contact Strip ───────────────────────────────────── */
+    .contact-strip {
+      background: var(--brand-dark);
+      padding: 32px 0;
+    }
+    .contact-strip-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.75);
+    }
+    .contact-item-icon {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--gold);
+    }
+    .contact-item-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 2px;
+    }
+    .contact-item-value {
+      font-size: 0.85rem;
+      color: var(--white);
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    .site-footer {
+      background: #0f1e28;
+      color: rgba(255,255,255,0.55);
+      padding: 70px 0 32px;
+    }
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 56px;
+    }
+    .footer-logo img { height: 48px; margin-bottom: 20px; filter: brightness(0) invert(1); opacity: 0.8; }
+    .footer-tagline {
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.45);
+      max-width: 260px;
+    }
+    .footer-social {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .footer-social a {
+      width: 34px; height: 34px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.5);
+      transition: border-color 0.3s, color 0.3s, background 0.3s;
+    }
+    .footer-social a:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(196,164,107,0.08);
+    }
+    .footer-col-title {
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 20px;
+    }
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .footer-links a {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.5);
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-copy {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.3);
+    }
+    .footer-legal {
+      display: flex;
+      gap: 20px;
+    }
+    .footer-legal a {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.3);
+      transition: color 0.3s;
+    }
+    .footer-legal a:hover { color: rgba(255,255,255,0.6); }
+
+    /* ── Floating enquire button ─────────────────────────── */
+    .float-enquire {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      z-index: 900;
+      background: var(--gold);
+      color: var(--white);
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 14px 22px;
+      box-shadow: 0 8px 28px rgba(196,164,107,0.35);
+      transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.4s, transform 0.4s, background 0.3s;
+    }
+    .float-enquire.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+    .float-enquire:hover {
+      background: var(--brand-dark);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.25);
+    }
+
+    /* ── Mobile Nav ──────────────────────────────────────── */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--brand-dark);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .mobile-nav.open {
+      display: flex;
+      opacity: 1;
+      pointer-events: all;
+    }
+    .mobile-nav a {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.85);
+      letter-spacing: 0.04em;
+      transition: color 0.3s;
+    }
+    .mobile-nav a:hover { color: var(--gold); }
+    .mobile-nav-close {
+      position: absolute;
+      top: 24px;
+      right: 28px;
+      font-size: 1.8rem;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .about-inner,
+      .lifestyle-inner,
+      .sibaya-inner { grid-template-columns: 1fr; gap: 48px; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+      .about-image-accent { right: -16px; bottom: -16px; }
+      .about-badge { left: -16px; }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 24px; }
+      .site-nav, .nav-cta-wrap { display: none; }
+      .nav-hamburger { display: flex; }
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .stat-item:nth-child(2) { border-right: none; }
+      .facilities-grid { grid-template-columns: 1fr 1fr; }
+      .facility-card.large { grid-column: span 2; }
+      .insights-grid { grid-template-columns: 1fr; }
+      .insights-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .footer-inner { grid-template-columns: 1fr; gap: 32px; }
+      .about-image-accent, .about-badge { display: none; }
+      .lifestyle-image-stack { height: 320px; }
+      .hero-dots { display: none; }
+    }
+    @media (max-width: 500px) {
+      .stats-bar { grid-template-columns: 1fr; }
+      .stat-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+      .facilities-grid { grid-template-columns: 1fr; }
+      .facility-card.large { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navigation ───────────────────────────────────── -->
+  <header class="site-header" id="siteHeader">
+    <a href="https://pebblebeachsibaya.co.za/" class="header-logo">
+      <img src="https://pebblebeachsibaya.co.za/wp-content/themes/pebble-beach/assets/logo.png"
+           alt="Pebble Beach Sibaya" />
+    </a>
+    <nav>
+      <ul class="site-nav">
+        <li><a href="https://pebblebeachsibaya.co.za/">Home</a></li>
+        <li><a href="https://pebblebeachsibaya.co.za/about/">About</a></li>
+        <li><a href="https://pebblebeachsibaya.co.za/property/">Sales & Letting</a></li>
+        <li><a href="https://pebblebeachsibaya.co.za/sibaya/">Sibaya</a></li>
+        <li><a href="https://pebblebeachsibaya.co.za/gallery/">Gallery</a></li>
+        <li><a href="https://pebblebeachsibaya.co.za/blog/">Insights</a></li>
+        <li><a href="https://pebblebeachsibaya.co.za/contact/" class="nav-cta">Contact Us</a></li>
+      </ul>
+    </nav>
+    <button class="nav-hamburger" id="navHamburger" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- Mobile Nav -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="mobile-nav-close" id="mobileNavClose">✕</button>
+    <a href="https://pebblebeachsibaya.co.za/">Home</a>
+    <a href="https://pebblebeachsibaya.co.za/about/">About</a>
+    <a href="https://pebblebeachsibaya.co.za/property/">Sales & Letting</a>
+    <a href="https://pebblebeachsibaya.co.za/sibaya/">Sibaya</a>
+    <a href="https://pebblebeachsibaya.co.za/gallery/">Gallery</a>
+    <a href="https://pebblebeachsibaya.co.za/blog/">Insights</a>
+    <a href="https://pebblebeachsibaya.co.za/contact/">Contact Us</a>
+  </nav>
+
+  <!-- ── Hero ─────────────────────────────────────────── -->
+  <section class="hero" id="hero">
+    <div class="hero-slides" id="heroSlides">
+      <div class="hero-slide active" style="background-image: url('hero.png')"></div>
+      <div class="hero-slide" style="background-image: url('https://pebblebeachsibaya.co.za/wp-content/uploads/2023/07/CAL-8932.jpg')"></div>
+      <div class="hero-slide" style="background-image: url('https://pebblebeachsibaya.co.za/wp-content/uploads/2023/07/gaprwyiw66o.jpg')"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-eyebrow">KwaZulu-Natal North Coast &nbsp;·&nbsp; Sibaya Coastal Precinct</span>
+      <h1 class="hero-title">Resort-Style<br><em>Living</em></h1>
+      <p class="hero-sub">Premium apartments &amp; penthouses — from R2.8 million</p>
+      <div class="hero-actions">
+        <a href="https://pebblebeachsibaya.co.za/property/" class="btn btn-primary">View Listings</a>
+        <a href="https://pebblebeachsibaya.co.za/contact/" class="btn btn-outline">Register Interest</a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Discover</span>
+      <div class="hero-scroll-line"></div>
+    </div>
+    <div class="hero-dots" id="heroDots">
+      <span class="hero-dot active" data-idx="0"></span>
+      <span class="hero-dot" data-idx="1"></span>
+      <span class="hero-dot" data-idx="2"></span>
+    </div>
+  </section>
+
+  <!-- ── Stats Bar ─────────────────────────────────────── -->
+  <div class="stats-bar">
+    <div class="stat-item reveal">
+      <span class="stat-number"><span class="counter" data-target="1000">0</span><span class="stat-suffix">ha</span></span>
+      <span class="stat-label">Sibaya Coastal Precinct</span>
+    </div>
+    <div class="stat-item reveal delay-1">
+      <span class="stat-number"><span class="counter" data-target="60">0</span><span class="stat-suffix">%</span></span>
+      <span class="stat-label">Remains Natural & Undeveloped</span>
+    </div>
+    <div class="stat-item reveal delay-2">
+      <span class="stat-number"><span class="counter" data-target="5">0</span><span class="stat-suffix">min</span></span>
+      <span class="stat-label">To Umhlanga Heart</span>
+    </div>
+    <div class="stat-item reveal delay-3">
+      <span class="stat-number"><span class="counter" data-target="3">0</span></span>
+      <span class="stat-label">Rooftop Pools</span>
+    </div>
+  </div>
+
+  <!-- ── About Section ─────────────────────────────────── -->
+  <section class="about-section">
+    <div class="container">
+      <div class="about-inner">
+        <div class="about-image-wrap reveal-left">
+          <img class="about-image-main"
+               src="https://pebblebeachsibaya.co.za/wp-content/uploads/2019/08/CAL-9340.jpg"
+               alt="Pebble Beach Resort Pool" />
+          <img class="about-image-accent"
+               src="amenity_beach.png"
+               alt="Direct beach access" />
+          <div class="about-badge">
+            <span class="about-badge-number">1·2·3</span>
+            <span class="about-badge-text">Bed options</span>
+          </div>
+        </div>
+        <div class="about-content reveal-right">
+          <span class="section-tag">About Pebble Beach</span>
+          <h2 class="section-title">Where the forest<br>meets the <em>ocean</em></h2>
+          <span class="section-divider"></span>
+          <p class="section-body">
+            Pebble Beach Sibaya offers a rare combination of magnificent sea views, lush coastal forest and a permanent holiday atmosphere. Choose from 1, 2 and 3-bedroom apartments and penthouses, designed for those who refuse to compromise on lifestyle.
+          </p>
+          <div class="about-features">
+            <div class="about-feature reveal delay-1">
+              <div class="about-feature-icon">
+                <img src="amenity_beach.png" alt="Beach Access" loading="lazy" />
+              </div>
+              <div>
+                <div class="about-feature-title">Direct Beach Access</div>
+                <div class="about-feature-text">Walk straight from your home to the shoreline</div>
+              </div>
+            </div>
+            <div class="about-feature reveal delay-2">
+              <div class="about-feature-icon">
+                <img src="amenity_forest.png" alt="24-Hour Security" loading="lazy" />
+              </div>
+              <div>
+                <div class="about-feature-title">24-Hour Security</div>
+                <div class="about-feature-text">Gated estate with round-the-clock protection</div>
+              </div>
+            </div>
+            <div class="about-feature reveal delay-3">
+              <div class="about-feature-icon">
+                <img src="amenity_pool.png" alt="Resort Pools" loading="lazy" />
+              </div>
+              <div>
+                <div class="about-feature-title">Resort Pools</div>
+                <div class="about-feature-text">Main resort pool + 3 rooftop infinity pools</div>
+              </div>
+            </div>
+            <div class="about-feature reveal delay-4">
+              <div class="about-feature-icon">
+                <img src="amenity_forest.png" alt="Forest Walkways" loading="lazy" />
+              </div>
+              <div>
+                <div class="about-feature-title">Forest Walkways</div>
+                <div class="about-feature-text">Wander coastal forest right outside your door</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:36px;">
+            <a href="https://pebblebeachsibaya.co.za/about/" class="btn btn-dark">Discover More</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Facilities Section ─────────────────────────────── -->
+  <section class="facilities-section">
+    <div class="container">
+      <div class="facilities-header">
+        <span class="section-tag reveal">World-Class Amenities</span>
+        <h2 class="section-title reveal delay-1">Everything you need,<br><em>all in one place</em></h2>
+        <span class="section-divider reveal delay-2"></span>
+        <p class="section-body reveal delay-3">
+          Pebble Beach is designed for living well. Every amenity has been thoughtfully curated to enhance your daily life and weekend escapes alike.
+        </p>
+      </div>
+      <div class="facilities-grid">
+        <div class="facility-card large reveal-scale">
+          <img src="amenity_pool.png" alt="Resort Pool" loading="lazy" />
+          <div class="facility-overlay">
+            <span class="facility-name">Resort-Style Pool</span>
+            <span class="facility-desc">Swim, lounge and unwind in the main resort pool surrounded by tropical landscaping</span>
+          </div>
+        </div>
+        <div class="facility-card reveal-scale delay-1">
+          <img src="amenity_beach.png" alt="Beach Access" loading="lazy" />
+          <div class="facility-overlay">
+            <span class="facility-name">Direct Beach Access</span>
+            <span class="facility-desc">Private pathway to the beach</span>
+          </div>
+        </div>
+        <div class="facility-card reveal-scale delay-2">
+          <img src="amenity_kids.png" alt="Kids Area" loading="lazy" />
+          <div class="facility-overlay">
+            <span class="facility-name">Kids' Play Area</span>
+            <span class="facility-desc">Supertube, jungle gyms & safe spaces</span>
+          </div>
+        </div>
+        <div class="facility-card large reveal-scale delay-1">
+          <img src="amenity_braai.png" alt="Braai Pods" loading="lazy" />
+          <div class="facility-overlay">
+            <span class="facility-name">Gas Braai Pergolas</span>
+            <span class="facility-desc">Al-fresco dining & entertainment pods</span>
+          </div>
+        </div>
+        <div class="facility-card large reveal-scale delay-2">
+          <img src="amenity_golf.png" alt="Putting Green" loading="lazy" />
+          <div class="facility-overlay">
+            <span class="facility-name">3-Hole Putting Green</span>
+            <span class="facility-desc">Championship quality on your doorstep</span>
+          </div>
+        </div>
+        <div class="facility-card reveal-scale delay-3">
+          <img src="amenity_forest.png" alt="Forest Walkways" loading="lazy" />
+          <div class="facility-overlay">
+            <span class="facility-name">Forest Walkways</span>
+            <span class="facility-desc">Peaceful trails through indigenous coastal forest</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Lifestyle / Location Section ─────────────────── -->
+  <section class="lifestyle-section">
+    <div class="container">
+      <div class="lifestyle-inner">
+        <div class="lifestyle-content reveal-left">
+          <span class="section-tag">The Lifestyle</span>
+          <h2 class="section-title">A permanent <em>holiday</em><br>is closer than you think</h2>
+          <span class="section-divider"></span>
+          <p class="section-body">
+            KZN's North Coast offers an unrivalled quality of life. Pebble Beach places you at the heart of it — where blue-flag beaches, premier retail, world-class golf and fine dining are minutes away.
+          </p>
+          <div class="lifestyle-points">
+            <div class="lifestyle-point reveal delay-1">
+              <span class="lifestyle-point-line"></span>
+              <p class="lifestyle-point-text"><strong style="color:rgba(255,255,255,0.9)">5 minutes</strong> to the heart of Umhlanga — restaurants, retail and lifestyle</p>
+            </div>
+            <div class="lifestyle-point reveal delay-2">
+              <span class="lifestyle-point-line"></span>
+              <p class="lifestyle-point-text"><strong style="color:rgba(255,255,255,0.9)">Direct access</strong> to KZN's most pristine and protected coastline</p>
+            </div>
+            <div class="lifestyle-point reveal delay-3">
+              <span class="lifestyle-point-line"></span>
+              <p class="lifestyle-point-text"><strong style="color:rgba(255,255,255,0.9)">Close proximity</strong> to King Shaka International & Dube City</p>
+            </div>
+            <div class="lifestyle-point reveal delay-4">
+              <span class="lifestyle-point-line"></span>
+              <p class="lifestyle-point-text"><strong style="color:rgba(255,255,255,0.9)">Ownership & rental</strong> options available — an investment that pays dividends</p>
+            </div>
+          </div>
+          <div style="margin-top:40px">
+            <a href="https://pebblebeachsibaya.co.za/property/" class="btn btn-primary">Explore Listings</a>
+          </div>
+        </div>
+        <div class="lifestyle-image-stack reveal-right">
+          <img class="lifestyle-img-1"
+               src="amenity_beach.png"
+               alt="Beach lifestyle" loading="lazy" />
+          <img class="lifestyle-img-2"
+               src="amenity_pool.png"
+               alt="Pool lifestyle" loading="lazy" />
+          <div class="lifestyle-img-accent">
+            <span class="lifestyle-img-accent-num">R2.8M</span>
+            <span class="lifestyle-img-accent-label">Starting Price</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Sibaya Section ─────────────────────────────────── -->
+  <section class="sibaya-section">
+    <div class="container">
+      <div class="sibaya-inner">
+        <div class="sibaya-content reveal-left">
+          <span class="section-tag">The Sibaya Coastal Precinct</span>
+          <h2 class="section-title">KZN's most<br><em>desirable</em> node</h2>
+          <span class="section-divider"></span>
+          <p class="section-body">
+            Spanning over 1,000 hectares along the KwaZulu-Natal coastline, the Sibaya Coastal Precinct is a masterplanned development that brings together residential, retail, hotel and commercial living — all while preserving 60% of the natural landscape.
+          </p>
+          <div class="sibaya-stats">
+            <div class="sibaya-stat reveal delay-1">
+              <div class="sibaya-stat-num">1,000+</div>
+              <div class="sibaya-stat-label">Hectares</div>
+            </div>
+            <div class="sibaya-stat reveal delay-2">
+              <div class="sibaya-stat-num">60%</div>
+              <div class="sibaya-stat-label">Natural & Undeveloped</div>
+            </div>
+            <div class="sibaya-stat reveal delay-3">
+              <div class="sibaya-stat-num">Mixed</div>
+              <div class="sibaya-stat-label">Use Masterplan</div>
+            </div>
+            <div class="sibaya-stat reveal delay-4">
+              <div class="sibaya-stat-num">KZN</div>
+              <div class="sibaya-stat-label">North Coast</div>
+            </div>
+          </div>
+          <div style="margin-top:36px">
+            <a href="https://pebblebeachsibaya.co.za/sibaya/" class="btn btn-dark">Explore Sibaya</a>
+          </div>
+        </div>
+        <div class="sibaya-map-wrap reveal-right">
+          <img src="https://pebblebeachsibaya.co.za/wp-content/uploads/2019/11/Screenshot-2019-11-11-at-15.56.08.jpg"
+               alt="Sibaya Coastal Precinct" loading="lazy" />
+          <span class="sibaya-tag">Sibaya Coastal Precinct</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Insights Section ───────────────────────────────── -->
+  <section class="insights-section">
+    <div class="container">
+      <div class="insights-header">
+        <div>
+          <span class="section-tag reveal">Latest Insights</span>
+          <h2 class="section-title reveal delay-1">Life at Pebble Beach</h2>
+          <span class="section-divider reveal delay-2"></span>
+        </div>
+        <a href="https://pebblebeachsibaya.co.za/blog/" class="btn btn-dark reveal">View All Articles</a>
+      </div>
+      <div class="insights-grid">
+        <div class="insight-card reveal delay-1">
+          <img class="insight-card-img"
+               src="amenity_beach.png"
+               alt="Ocean living" loading="lazy" />
+          <div class="insight-card-body">
+            <span class="insight-card-tag">Lifestyle &nbsp;·&nbsp; 2 October 2023</span>
+            <h3 class="insight-card-title">Health Benefits of Living by the Ocean</h3>
+            <p class="insight-card-excerpt">Discover how coastal living can elevate your physical and mental wellbeing — from cleaner air to better sleep and reduced stress.</p>
+            <a href="https://pebblebeachsibaya.co.za/blog/" class="insight-read-more">Read Article</a>
+          </div>
+        </div>
+        <div class="insight-card reveal delay-2">
+          <img class="insight-card-img"
+               src="amenity_golf.png"
+               alt="Wellness" loading="lazy" />
+          <div class="insight-card-body">
+            <span class="insight-card-tag">Wellness &nbsp;·&nbsp; 12 July 2023</span>
+            <h3 class="insight-card-title">Wellness at Pebble Beach: Mind, Body &amp; Spirit</h3>
+            <p class="insight-card-excerpt">Explore how every aspect of Pebble Beach has been thoughtfully designed to support a balanced and healthy lifestyle in a natural setting.</p>
+            <a href="https://pebblebeachsibaya.co.za/blog/" class="insight-read-more">Read Article</a>
+          </div>
+        </div>
+        <div class="insight-card reveal delay-3">
+          <img class="insight-card-img"
+               src="amenity_braai.png"
+               alt="Sunday brunch" loading="lazy" />
+          <div class="insight-card-body">
+            <span class="insight-card-tag">Living &nbsp;·&nbsp; 12 July 2023</span>
+            <h3 class="insight-card-title">Sunday Brunch at Pebble Beach Sibaya</h3>
+            <p class="insight-card-excerpt">Weekend mornings here are something special. Find out how residents spend their Sundays — from ocean strolls to alfresco dining and more.</p>
+            <a href="https://pebblebeachsibaya.co.za/blog/" class="insight-read-more">Read Article</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA Section ────────────────────────────────────── -->
+  <section class="cta-section">
+    <div class="cta-bg" style="background-image: url('https://pebblebeachsibaya.co.za/wp-content/uploads/2023/07/CAL-8932.jpg')"></div>
+    <div class="cta-overlay"></div>
+    <div class="cta-content">
+      <span class="section-tag reveal">Your New Home Awaits</span>
+      <h2 class="cta-title reveal delay-1">Begin your<br><em>resort-style</em> life</h2>
+      <p class="cta-price reveal delay-2">Apartments & penthouses from <span>R2.8 million</span></p>
+      <p class="cta-body reveal delay-2">
+        Whether you're seeking a permanent residence, a holiday escape or an investment opportunity — Pebble Beach Sibaya offers all three in one breathtaking coastal address.
+      </p>
+      <div class="cta-actions reveal delay-3">
+        <a href="https://pebblebeachsibaya.co.za/property/" class="btn btn-primary">View Listings</a>
+        <a href="https://pebblebeachsibaya.co.za/contact/" class="btn btn-outline">Register Interest</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Contact Strip ──────────────────────────────────── -->
+  <div class="contact-strip">
+    <div class="container">
+      <div class="contact-strip-inner">
+        <div class="contact-item">
+          <div class="contact-item-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.72 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.63 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.79a16 16 0 0 0 6.29 6.29l1.88-1.88a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/></svg>
+          </div>
+          <div>
+            <div class="contact-item-label">Call Us</div>
+            <a href="tel:0875501300" class="contact-item-value">087 550 1300</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </div>
+          <div>
+            <div class="contact-item-label">Email Us</div>
+            <a href="mailto:sales@pebblebeachsibaya.co.za" class="contact-item-value">sales@pebblebeachsibaya.co.za</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <div class="contact-item-label">Location</div>
+            <span class="contact-item-value">Sibaya Coastal Precinct, KZN North Coast</span>
+          </div>
+        </div>
+        <a href="https://pebblebeachsibaya.co.za/contact/" class="btn btn-primary" style="flex-shrink:0">Get In Touch</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Footer ─────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-logo">
+            <img src="https://pebblebeachsibaya.co.za/wp-content/themes/pebble-beach/assets/logo.png" alt="Pebble Beach Sibaya" />
+          </div>
+          <p class="footer-tagline">
+            Resort-style living on the KwaZulu-Natal North Coast. Premium apartments and penthouses within the Sibaya Coastal Precinct.
+          </p>
+          <div class="footer-social">
+            <a href="https://www.facebook.com/pebblebeachsibaya" aria-label="Facebook">f</a>
+            <a href="https://www.instagram.com/pebblebeachsibaya" aria-label="Instagram">in</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-links">
+            <li><a href="https://pebblebeachsibaya.co.za/">Home</a></li>
+            <li><a href="https://pebblebeachsibaya.co.za/about/">About</a></li>
+            <li><a href="https://pebblebeachsibaya.co.za/developer/">Developer</a></li>
+            <li><a href="https://pebblebeachsibaya.co.za/sibaya/">Sibaya</a></li>
+            <li><a href="https://pebblebeachsibaya.co.za/gallery/">Gallery</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Property</div>
+          <ul class="footer-links">
+            <li><a href="https://pebblebeachsibaya.co.za/property/">For Sale</a></li>
+            <li><a href="https://pebblebeachsibaya.co.za/rental/">For Rent</a></li>
+            <li><a href="http://rainmakermarketing.co.za/360/PB_RS/PB_RS.html">Interactive Site Map</a></li>
+            <li><a href="https://pebblebeachsibaya.co.za/downloads/">Downloads</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Get In Touch</div>
+          <ul class="footer-links">
+            <li><a href="tel:0875501300">087 550 1300</a></li>
+            <li><a href="mailto:sales@pebblebeachsibaya.co.za">sales@pebblebeachsibaya.co.za</a></li>
+            <li><a href="https://pebblebeachsibaya.co.za/contact/">Contact Us</a></li>
+            <li><a href="https://pebblebeachsibaya.co.za/blog/">Insights</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-copy">© 2024 Pebble Beach Sibaya. All rights reserved.</span>
+        <div class="footer-legal">
+          <a href="https://pebblebeachsibaya.co.za/privacy-policy/">Privacy Policy</a>
+          <a href="https://pebblebeachsibaya.co.za/terms/">Terms of Use</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating CTA -->
+  <a href="https://pebblebeachsibaya.co.za/contact/" class="float-enquire" id="floatEnquire">Enquire Now</a>
+
+  <!-- ── Scripts ───────────────────────────────────────── -->
+  <script>
+    // ── Hero Slider ──────────────────────────────────────
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots = document.querySelectorAll('.hero-dot');
+    let currentSlide = 0;
+    let slideTimer;
+
+    function goToSlide(idx) {
+      slides[currentSlide].classList.remove('active');
+      dots[currentSlide].classList.remove('active');
+      currentSlide = (idx + slides.length) % slides.length;
+      slides[currentSlide].classList.add('active');
+      dots[currentSlide].classList.add('active');
+    }
+
+    function nextSlide() { goToSlide(currentSlide + 1); }
+
+    function startSlider() {
+      slideTimer = setInterval(nextSlide, 6000);
+    }
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        clearInterval(slideTimer);
+        goToSlide(parseInt(dot.dataset.idx));
+        startSlider();
+      });
+    });
+
+    startSlider();
+
+    // ── Sticky Nav ───────────────────────────────────────
+    const header = document.getElementById('siteHeader');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    // ── Mobile Nav ───────────────────────────────────────
+    const hamburger = document.getElementById('navHamburger');
+    const mobileNav = document.getElementById('mobileNav');
+    const mobileClose = document.getElementById('mobileNavClose');
+
+    hamburger.addEventListener('click', () => mobileNav.classList.add('open'));
+    mobileClose.addEventListener('click', () => mobileNav.classList.remove('open'));
+    mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileNav.classList.remove('open')));
+
+    // ── Scroll Reveal ─────────────────────────────────────
+    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    // ── Section Divider animation ────────────────────────
+    const dividerObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          dividerObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.section-divider').forEach(el => dividerObserver.observe(el));
+
+    // ── Counter Animation ────────────────────────────────
+    function animateCounter(el, target, duration = 1600) {
+      let start = 0;
+      const step = (timestamp) => {
+        if (!start) start = timestamp;
+        const progress = Math.min((timestamp - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.floor(eased * target);
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = target;
+      };
+      requestAnimationFrame(step);
+    }
+
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const target = parseInt(entry.target.dataset.target);
+          animateCounter(entry.target, target);
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+
+    // ── Floating CTA ─────────────────────────────────────
+    const floatEnquire = document.getElementById('floatEnquire');
+    window.addEventListener('scroll', () => {
+      floatEnquire.classList.toggle('visible', window.scrollY > 400);
+    }, { passive: true });
+  </script>
+</body>
+</html>
